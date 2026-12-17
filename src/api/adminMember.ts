@@ -38,3 +38,12 @@ export const resetAdminMembersPassword = (adminIds: number[]) =>
       resetPassword: 'admin1234',
     },
   });
+
+export const changeMyPassword = (
+  currentPassword: string,
+  changePassword: string,
+): Promise<BaseResponse<null>> =>
+  http.post({
+    url: '/admin-members/password/change',
+    data: { currentPassword, changePassword },
+  });

@@ -97,3 +97,11 @@ export const LogoutButton = styled.button<LogoutButtonProps>`
     border-radius: 10px;
   `}
 `;
+
+export const PasswordButton = styled(LogoutButton)`
+  color: ${({ theme }) => theme.colors.gray70};
+
+  &:hover {
+    background-color: ${({ theme }) => theme.colors.purple10};
+  }
+`;
