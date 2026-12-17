@@ -1,20 +1,43 @@
 import React from 'react';
+import { MemoryRouter } from 'react-router-dom';
+import { RecoilRoot } from 'recoil';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { ThemeProvider } from '@emotion/react';
 import { theme } from '@/styles';
 import { changeMyPassword } from '@/api/adminMember';
+import Navigation from '@/components/common/Navigation/Navigation.component';
 import ChangePasswordDialog from './ChangePasswordDialog.component';
 
 jest.mock('@/api/adminMember');
+jest.mock('@/assets/svg/logout-24.svg', () => () => null);
 jest.mock('@/hooks/useToast', () => () => ({ handleAddToast: jest.fn() }));
 jest.mock('@/assets/svg/popup-close-44.svg', () => () => null);
 jest.mock('@/components', () => ({
+  ChangePasswordDialog: jest.requireActual('./ChangePasswordDialog.component').default,
   Input: jest.requireActual('@/components/common/Input/Input.component').default,
   Button: jest.requireActual('@/components/common/Button/Button.component').default,
   Portal: jest.requireActual('@/components/common/Portal/Portal.component').default,
   ModalWrapper: jest.requireActual('@/components/common/ModalWrapper/ModalWrapper.component')
     .default,
 }));
+
+it('비밀번호 변경 창을 닫으면 메뉴 버튼으로 포커스가 돌아온다', async () => {
+  render(
+    <RecoilRoot>
+      <MemoryRouter>
+        <ThemeProvider theme={theme}>
+          <Navigation size="md" items={[]} inActiveColor={theme.colors.gray70} />
+        </ThemeProvider>
+      </MemoryRouter>
+    </RecoilRoot>,
+  );
+  const button = screen.getByRole('button', { name: '비밀번호 변경' });
+  expect(button).not.toHaveFocus();
+  fireEvent.click(button);
+  expect(screen.getByLabelText('현재 비밀번호')).toHaveFocus();
+  fireEvent.click(screen.getByRole('button', { name: '취소' }));
+  await waitFor(() => expect(button).toHaveFocus());
+});
 
 it('확인값 불일치와 서버 오류에서는 창을 유지하고 변경 성공 시 닫는다', async () => {
   const close = jest.fn();
