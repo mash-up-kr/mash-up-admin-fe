@@ -26,7 +26,7 @@ it('확인값 불일치와 서버 오류에서는 창을 유지하고 변경 성
         rejectRequest = reject;
       }),
     )
-    .mockResolvedValueOnce({ code: 'BAD_REQUEST' })
+    .mockRejectedValueOnce({ isAxiosError: true, response: { status: 400 } })
     .mockResolvedValueOnce({ code: 'SUCCESS' });
   render(
     <ThemeProvider theme={theme}>

@@ -1,4 +1,5 @@
 import React from 'react';
+import axios from 'axios';
 import { useForm } from 'react-hook-form';
 import * as Styled from './ChangePasswordDialog.styled';
 import { changeMyPassword } from '@/api/adminMember';
@@ -28,9 +29,12 @@ const ChangePasswordDialog = ({ onClose }: { onClose: () => void }) => {
         setError('currentPassword', { message: '현재 비밀번호를 확인해 주세요.' });
         return;
       }
-    } catch {
+    } catch (error) {
+      const isWrongCurrentPassword = axios.isAxiosError(error) && error.response?.status === 400;
       setError('currentPassword', {
-        message: '비밀번호 변경 결과를 확인할 수 없습니다. 로그인 상태와 비밀번호를 확인해 주세요.',
+        message: isWrongCurrentPassword
+          ? '현재 비밀번호를 확인해 주세요.'
+          : '비밀번호 변경 결과를 확인할 수 없습니다. 로그인 상태와 비밀번호를 확인해 주세요.',
       });
       return;
     }
